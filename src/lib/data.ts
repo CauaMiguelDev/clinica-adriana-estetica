@@ -26,15 +26,80 @@ export function waLink(message: string) {
   return `https://wa.me/${CLINIC.whatsapp}?text=${encodeURIComponent(message)}`;
 }
 
+/** Caminho de arquivo em `public/`, com o basePath do GitHub Pages no build. */
+export const img = (path: string) =>
+  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${path}`;
+
+// ===== Fotos dos tratamentos =====
+// Fotos de banco do Unsplash (licença livre para uso comercial; origem de cada
+// uma em docs/fotos.md). NÃO retratam a equipe, o espaço nem resultados de
+// clientes — por isso nunca entram em Equipe, "Conheça o espaço", Antes &
+// Depois ou Instagram, que continuam esperando as fotos reais. O rodapé avisa
+// que são ilustrativas.
+//
+// `pos` é o ponto da foto que não pode sumir no recorte (`object-position`):
+// a mesma foto aparece em pé nos cards da home e deitada no trilho e no blog.
+export const IMAGES = {
+  hero: {
+    src: "/images/photos/hero-mascara-argila.webp",
+    alt: "Esteticista aplicando máscara de argila com pincel no rosto de uma cliente",
+    pos: "50% 45%",
+  },
+  facial: {
+    src: "/images/photos/facial-mascara.webp",
+    alt: "Máscara facial sendo aplicada com pincel",
+    pos: "50% 45%",
+  },
+  corporal: {
+    src: "/images/photos/corporal-madeira.webp",
+    alt: "Massagem modeladora na perna com instrumento de madeira",
+    pos: "50% 55%",
+  },
+  massoterapia: {
+    src: "/images/photos/massoterapia-costas.webp",
+    alt: "Massagem relaxante nas costas e nos ombros",
+    pos: "50% 30%",
+  },
+  beleza: {
+    src: "/images/photos/beleza-natural.webp",
+    alt: "Mulher tocando o rosto, pele natural e luminosa",
+    pos: "50% 20%",
+  },
+  skincare: {
+    src: "/images/photos/skincare-serum.webp",
+    alt: "Frasco âmbar de sérum sobre um pedestal de madeira",
+    pos: "50% 50%",
+  },
+  limpeza: {
+    src: "/images/photos/limpeza-de-pele.webp",
+    alt: "Cliente de olhos fechados com esfoliante no rosto durante a limpeza de pele",
+    pos: "40% 72%",
+  },
+  diamante: {
+    src: "/images/photos/peeling-diamante.webp",
+    alt: "Peeling de diamante com ponteira de microdermoabrasão na testa",
+    pos: "60% 40%",
+  },
+  cuidado: {
+    src: "/images/photos/cuidado-pescoco.webp",
+    alt: "Mãos massageando o pescoço de uma cliente deitada, com pedras de quartzo rosa",
+    pos: "50% 0%",
+  },
+} as const;
+
+export type ImageKey = keyof typeof IMAGES;
+
+// Busca da clínica no Google Maps — no celular abre o app de mapas.
+export const mapsSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  `${CLINIC.name} ${CLINIC.address}`
+)}`;
+
 // Link para o cliente avaliar a clínica direto no Google.
 // Com o Place ID preenchido, abre a janela de avaliação ("escrever avaliação").
-// Sem ele, abre a busca da clínica no Google Maps como fallback.
+// Sem ele, abre o perfil da clínica no Google (`googleListing`), onde fica o
+// botão "Escrever avaliação".
 export function googleReviewLink() {
-  if (!CLINIC.googlePlaceId) {
-    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-      `${CLINIC.name} ${CLINIC.address}`
-    )}`;
-  }
+  if (!CLINIC.googlePlaceId) return CLINIC.googleListing;
   if (CLINIC.googlePlaceId.startsWith("http://") || CLINIC.googlePlaceId.startsWith("https://")) {
     return CLINIC.googlePlaceId;
   }
@@ -56,6 +121,15 @@ export const CATEGORIES: Category[] = [
   "Harmonização Facial",
 ];
 
+/** A foto que representa cada área nos cards de serviço e no trilho. */
+export const CATEGORY_IMAGE: Record<Category, ImageKey> = {
+  Facial: "facial",
+  Corporal: "corporal",
+  "Estética Avançada": "skincare",
+  Massoterapia: "massoterapia",
+  "Harmonização Facial": "beleza",
+};
+
 export interface Professional {
   id: string;
   name: string;
@@ -73,7 +147,7 @@ export const TEAM: Professional[] = [
     name: "Dra. Adriana",
     role: "Massoterapeuta",
     credential: "Massoterapeuta certificada",
-    bio: "Especialista em técnicas manuais e tecnológicas para drenar, modelar e relaxar o corpo.",
+    bio: "Cuida do corpo com as mãos e com aparelhos: drena, modela e solta a musculatura cansada.",
     image: "",
     procedures: [
       "Drenagem Linfática",
@@ -89,7 +163,7 @@ export const TEAM: Professional[] = [
     name: "Dra. Adrielhe",
     role: "Esteticista Facial",
     credential: "Esteticista facial certificada",
-    bio: "Protocolos de limpeza profunda e peelings para uma pele renovada e saudável.",
+    bio: "Limpeza profunda e peelings para o rosto, sempre com uma consultoria para entender a sua pele.",
     image: "",
     procedures: [
       "Limpeza de Pele + Consultoria",
@@ -102,7 +176,7 @@ export const TEAM: Professional[] = [
     name: "Dra. Angélica",
     role: "Estética Avançada",
     credential: "Especialista em estética avançada",
-    bio: "Procedimentos avançados para rejuvenescimento, tratamento de pele e remoção de sinais.",
+    bio: "Rejuvenescimento e tratamento de pele com tecnologia, do microagulhamento ao jato de plasma.",
     image: "",
     procedures: [
       "Consultoria Online",
@@ -119,7 +193,7 @@ export const TEAM: Professional[] = [
     name: "Dra. Shay",
     role: "Esteticista & Harmonização",
     credential: "Esteticista · harmonização facial",
-    bio: "Realce da beleza natural com design de sobrancelhas, harmonização facial e tratamentos corporais.",
+    bio: "Realça o que já é seu: sobrancelhas, harmonização facial e tratamentos para o corpo.",
     image: "",
     procedures: [
       "Designer de Sobrancelhas Feminina",
@@ -541,7 +615,7 @@ export interface FAQItem {
 export const FAQ: FAQItem[] = [
   {
     q: "Como faço para agendar uma consulta?",
-    a: "Você pode agendar diretamente pelo nosso WhatsApp clicando no botão “Agendar” ou falando com a equipe no número (61) 98171-0348.",
+    a: "Pelo WhatsApp, no (61) 98171-0348, ou pelo formulário “Agende o seu horário”: você escolhe o procedimento, o dia e o período, e a mensagem abre pronta para enviar. A equipe responde confirmando o horário.",
     icon: "calendar",
   },
   {
@@ -588,6 +662,7 @@ export interface BlogPost {
   readTime: string;
   tips: string[];
   relatedPro: string;
+  image: ImageKey;
 }
 
 export const BLOG: BlogPost[] = [
@@ -602,6 +677,7 @@ export const BLOG: BlogPost[] = [
       "Melhora na circulação e oxigenação"
     ],
     relatedPro: "Drenagem Linfática",
+    image: "massoterapia",
   },
   {
     title: "Limpeza de Pele Profunda vs. Cuidados de Casa",
@@ -614,6 +690,7 @@ export const BLOG: BlogPost[] = [
       "Consultoria personalizada de rotina"
     ],
     relatedPro: "Limpeza de Pele + Consultoria",
+    image: "limpeza",
   },
   {
     title: "O Poder do Estímulo de Colágeno Natural",
@@ -626,6 +703,7 @@ export const BLOG: BlogPost[] = [
       "Efeito lifting e firmeza cutânea"
     ],
     relatedPro: "Microagulhamento",
+    image: "diamante",
   },
   {
     title: "Harmonização Facial e Lábios: O Segredo",
@@ -638,6 +716,7 @@ export const BLOG: BlogPost[] = [
       "Aplicação sob medida pelo visagismo"
     ],
     relatedPro: "Preenchimento Labial",
+    image: "beleza",
   },
 ];
 

@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
-import { Blog } from "@/components/sections/Blog";
+import { Redirect } from "@/components/ui/Redirect";
 
-export const metadata: Metadata = {
-  title: "Dicas de Cuidado",
-  description:
-    "Conteúdo das especialistas do Espaço Cuide-se Bem sobre estética facial, corporal e cuidados entre as sessões.",
-};
+// Endereço antigo: o conteúdo mudou para /sobre#dicas.
+export const metadata: Metadata = { title: "Dicas das especialistas", robots: { index: false } };
 
-// Fora do menu por decisão de escopo — chega-se aqui pelo rodapé.
-export default function BlogPage() {
-  return (
-    <div className="pt-[--header-h]">
-      <Blog />
-    </div>
-  );
+export default function Page() {
+  return <Redirect to="/sobre#dicas" label="A clínica — dicas das especialistas" />;
 }

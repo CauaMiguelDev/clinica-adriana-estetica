@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import { BeforeAfter } from "@/components/sections/BeforeAfter";
-import { Testimonials } from "@/components/sections/Testimonials";
-import { InstagramFeed } from "@/components/sections/InstagramFeed";
+import { Redirect } from "@/components/ui/Redirect";
 
-export const metadata: Metadata = {
-  title: "Resultados",
-  description:
-    "Antes e depois reais, depoimentos de clientes e o dia a dia da clínica no Instagram do Espaço Cuide-se Bem.",
-};
+// Endereço antigo: o conteúdo mudou para /sobre#resultados.
+export const metadata: Metadata = { title: "Resultados", robots: { index: false } };
 
-export default function ResultadosPage() {
-  return (
-    <div className="pt-[--header-h]">
-      <BeforeAfter />
-      <Testimonials />
-      <InstagramFeed />
-    </div>
-  );
+export default function Page() {
+  return <Redirect to="/sobre#resultados" label="A clínica — resultados" />;
 }

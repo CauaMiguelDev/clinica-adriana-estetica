@@ -7,7 +7,7 @@ import { DUR, TILT } from "@/lib/motion";
 /**
  * Card com inclinação 3D seguindo o cursor.
  *
- * O tilt máximo é 6°: o suficiente para dar profundidade, pouco o bastante
+ * O tilt máximo é 3,5° (TILT em lib/motion.ts): o suficiente para dar profundidade, pouco o bastante
  * para o texto não distorcer nem ficar difícil de ler em ângulo.
  *
  * Só reage a ponteiro fino (mouse). Em telas de toque não existe hover, e
@@ -16,7 +16,7 @@ import { DUR, TILT } from "@/lib/motion";
 export function TiltCard({
   children,
   className = "",
-  /** Intensidade relativa: 1 = os 6° padrão. */
+  /** Intensidade relativa: 1 = o máximo de TILT. */
   strength = 1,
 }: {
   children: React.ReactNode;
@@ -27,7 +27,7 @@ export function TiltCard({
   const px = useMotionValue(0);
   const py = useMotionValue(0);
 
-  const spring = { stiffness: 150, damping: 18, mass: 0.5 };
+  const spring = { stiffness: 90, damping: 20, mass: 0.6 };
   const max = TILT.maxDeg * strength;
   const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [max, -max]), spring);
   const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-max, max]), spring);

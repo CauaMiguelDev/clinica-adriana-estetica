@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Investment } from "@/components/sections/Investment";
+import { Redirect } from "@/components/ui/Redirect";
 
-export const metadata: Metadata = {
-  title: "Preços",
-  description:
-    "Valores dos procedimentos do Espaço Cuide-se Bem em Ceilândia, Brasília. Sem surpresa: o orçamento fechado sai na avaliação.",
-};
+// Endereço antigo: o conteúdo mudou para /servicos#pagamento.
+export const metadata: Metadata = { title: "Preços e pagamento", robots: { index: false } };
 
-export default function PrecosPage() {
-  return (
-    <div className="pt-[--header-h]">
-      <Investment />
-    </div>
-  );
+export default function Page() {
+  return <Redirect to="/servicos#pagamento" label="Tratamentos e preços" />;
 }

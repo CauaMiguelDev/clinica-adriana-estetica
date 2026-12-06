@@ -2,15 +2,18 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { MoveHorizontal, ImagePlus, Images } from "lucide-react";
+import { MoveHorizontal, ImagePlus } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { SectionHeading } from "@/components/ui/TextFx";
 import { RESULTS, type ResultPair } from "@/lib/data";
+import { spot } from "@/components/ui/Media";
 
 /**
  * Antes & Depois.
  *
- * Enquanto um par não tiver as duas fotos preenchidas em `RESULTS`
- * (src/lib/data.ts), mostramos um espaço reservado no lugar do comparador.
+ * Só os pares com as duas fotos preenchidas em `RESULTS` (src/lib/data.ts)
+ * viram comparador. Enquanto nenhum estiver pronto, a seção mostra uma linha
+ * compacta com os comparativos que vêm por aí.
  *
  * O controle é um `input[type=range]` nativo, invisível por cima da imagem:
  * arrasto no mouse e no toque, setas do teclado e leitura por leitor de tela
@@ -74,76 +77,68 @@ function Comparator({ pair }: { pair: ResultPair }) {
   );
 }
 
-function Placeholder({ pair }: { pair: ResultPair }) {
-  return (
-    <div className="grid aspect-[4/3] w-full place-items-center rounded-panel border border-dashed border-olive/35 bg-sand px-6 text-center">
-      <div>
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-olive/10 text-olive">
-          <ImagePlus size={24} />
-        </span>
-        <p className="mt-4 font-display text-lg font-semibold">
-          Espaço reservado
-        </p>
-        <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted">
-          As fotos de antes e depois de {pair.label.toLowerCase()} entram aqui.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function BeforeAfter() {
-  const anyReady = RESULTS.some((p) => p.before && p.after);
+  const ready = RESULTS.filter((p) => p.before && p.after);
 
   return (
-    <section id="resultados" className="section-pad relative">
+    <section
+      id="antes-depois"
+      className={`relative bg-sand/60 ${ready.length ? "section-pad" : "py-14 sm:py-20"}`}
+    >
       <div className="container-page">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow justify-center">
-            <Images size={14} /> Antes &amp; Depois
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">
-            Resultados que{" "}
-            <span className="text-terracotta-dark">falam por si</span>
-          </h2>
-          <p className="mt-4 text-muted">
-            {anyReady
+        <SectionHeading
+          align="left"
+          title="Antes e depois,"
+          accent={ready.length ? "lado a lado." : "em breve."}
+          lead={
+            ready.length
               ? "Arraste o controle de cada imagem para revelar a transformação."
-              : "Estamos reunindo as fotos das nossas clientes, com autorização de cada uma. Em breve, aqui."}
-          </p>
-        </Reveal>
+              : "Estamos reunindo as fotos das nossas clientes, com a autorização de cada uma. Os primeiros comparativos que vão entrar aqui:"
+          }
+        />
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {RESULTS.map((pair, i) => {
-            const ready = Boolean(pair.before && pair.after);
-            return (
-              <Reveal key={pair.label} variant="rise" index={i}>
-                <div className="rounded-panel border border-line bg-surface p-4 shadow-soft transition-shadow duration-300 hover:shadow-lift sm:p-5">
-                  {ready ? (
+        {ready.length ? (
+          <>
+            <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+              {ready.map((pair, i) => (
+                <Reveal key={pair.label} variant="rise" index={i}>
+                  <div onPointerMove={spot} className="panel-fx rounded-panel border border-line bg-surface p-4 shadow-soft transition-shadow duration-500 hover:shadow-lift sm:p-5">
                     <Comparator pair={pair} />
-                  ) : (
-                    <Placeholder pair={pair} />
-                  )}
-
-                  <div className="mt-5 flex items-center justify-between gap-4 px-1">
-                    <h3 className="font-display text-lg font-semibold">
+                    <div className="mt-5 flex items-center justify-between gap-4 px-1">
+                      <h3 className="font-display text-lg font-semibold">{pair.label}</h3>
+                      <span className="rounded-full border border-line bg-sand px-3 py-1 text-xs font-semibold text-olive-dark">
+                        {pair.pro}
+                      </span>
+                    </div>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+            <p className="mt-8 text-center text-xs text-muted">
+              Fotos publicadas com autorização. Resultados variam conforme cada
+              cliente.
+            </p>
+          </>
+        ) : (
+          // Sem fotos ainda: uma linha de cartões pequenos dizendo o que vem,
+          // em vez de quatro molduras vazias do tamanho do comparador.
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {RESULTS.map((pair, i) => (
+              <Reveal key={pair.label} variant="rise" index={i} className="h-full">
+                <div onPointerMove={spot} className="panel-fx flex h-full items-center gap-4 rounded-card border border-dashed border-olive/35 bg-surface/70 p-5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-olive/10 text-olive">
+                    <ImagePlus size={20} />
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-base font-semibold leading-snug">
                       {pair.label}
                     </h3>
-                    <span className="rounded-full border border-line bg-sand px-3 py-1 text-xs font-semibold text-olive-dark">
-                      {pair.pro}
-                    </span>
+                    <p className="text-sm text-muted">{pair.pro}</p>
                   </div>
                 </div>
               </Reveal>
-            );
-          })}
-        </div>
-
-        {anyReady && (
-          <p className="mt-8 text-center text-xs text-muted">
-            Fotos publicadas com autorização. Resultados variam conforme cada
-            cliente.
-          </p>
+            ))}
+          </div>
         )}
       </div>
     </section>

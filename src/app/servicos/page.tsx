@@ -1,23 +1,38 @@
 import type { Metadata } from "next";
-import { Services } from "@/components/sections/Services";
-import { ProcedureRail } from "@/components/sections/ProcedureRail";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Procedures } from "@/components/sections/Procedures";
+import { Investment } from "@/components/sections/Investment";
 import { FAQ } from "@/components/sections/FAQ";
+import { PROCEDURES } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Serviços e Procedimentos",
+  title: "Tratamentos e Preços",
   description:
-    "Catálogo completo de estética facial, corporal e massoterapia do Espaço Cuide-se Bem, com filtros por área e as dúvidas mais frequentes.",
+    "Os procedimentos de estética facial, corporal, harmonização, massoterapia e estética avançada do Espaço Cuide-se Bem, por área, com duração, quem atende, formas de pagamento e como o valor é definido.",
 };
 
-// pt-[--header-h]: o cabeçalho é fixo e o section-pad do mobile (64px) é menor
-// que ele (72px) — sem isto o primeiro título encosta na navbar.
+/**
+ * Tratamentos e preços numa página só (antes eram /servicos e /precos):
+ * o explorador por área — com "Agendar" e "Consultar valor" em cada
+ * procedimento —, depois como pagar e como o valor é definido, e as dúvidas.
+ */
+// pt-[--header-h]: o cabeçalho é fixo; sem isto o topo da página encosta nele.
 export default function ServicosPage() {
   return (
     <div className="pt-[--header-h]">
-      <Services />
-      <ProcedureRail />
+      <PageHeader
+        crumb="Tratamentos"
+        title="Tratamentos para"
+        accent="rosto, corpo e mente."
+        lead={`${PROCEDURES.length} procedimentos em cinco áreas, com quem atende e quanto tempo leva. O valor sai na avaliação — e você pode consultá-lo pelo WhatsApp em cada procedimento.`}
+        links={[
+          { id: "procedimentos", label: "Procedimentos" },
+          { id: "pagamento", label: "Preços e pagamento" },
+          { id: "faq", label: "Dúvidas frequentes" },
+        ]}
+      />
       <Procedures />
+      <Investment />
       <FAQ />
     </div>
   );

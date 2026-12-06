@@ -7,9 +7,11 @@ interface Props {
   value: number;
   suffix?: string;
   className?: string;
+  /** Classe só do sufixo — ex.: o "+" em outra cor. */
+  suffixClassName?: string;
 }
 
-export function AnimatedCounter({ value, suffix = "", className }: Props) {
+export function AnimatedCounter({ value, suffix = "", className, suffixClassName }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const [display, setDisplay] = useState(0);
@@ -27,7 +29,7 @@ export function AnimatedCounter({ value, suffix = "", className }: Props) {
   return (
     <span ref={ref} className={className}>
       {display.toLocaleString("pt-BR")}
-      {suffix}
+      {suffixClassName ? <span className={suffixClassName}>{suffix}</span> : suffix}
     </span>
   );
 }

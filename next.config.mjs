@@ -11,7 +11,9 @@ export default (phase) => {
   return {
     reactStrictMode: true,
     // Não há mais imagens remotas: as fotos entram em `public/images/`.
-    transpilePackages: ["three"],
+    // next/image NÃO prefixa o basePath em `src` de arquivo local — quem monta
+    // o caminho é `img()` em src/lib/data.ts, lendo esta variável.
+    env: { NEXT_PUBLIC_BASE_PATH: isBuild ? `/${repo}` : "" },
     ...(isBuild && {
       output: "export",
       basePath: `/${repo}`,

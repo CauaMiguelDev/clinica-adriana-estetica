@@ -26,10 +26,12 @@ export function LotusMark({ className = "" }: MarkProps) {
 export function Logo({ className = "" }: MarkProps) {
   return (
     <span className={`flex shrink-0 items-center gap-2.5 ${className}`}>
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-olive-grad text-white shadow-soft">
-        <LotusMark className="h-6 w-6" />
+      {/* No hover do link (que leva `group`), a flor gira um pouco e cresce —
+          um aceno, não um truque. */}
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-olive-grad text-white shadow-soft transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-3 group-hover:scale-105">
+        <LotusMark className="h-6 w-6 transition-transform duration-500 group-hover:scale-105" />
       </span>
-      <span className="flex flex-col leading-none">
+      <span className="flex flex-col whitespace-nowrap leading-none">
         <span className="text-[0.6rem] uppercase tracking-[0.3em] text-olive">
           Espaço
         </span>

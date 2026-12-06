@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import { DUR, EASE } from "@/lib/motion";
 
 /**
@@ -34,12 +35,18 @@ export function DrawIcon({
   delay?: number;
   className?: string;
 }) {
+  // A margem encolhe só em cima e embaixo. Um "-12%" puro vale também para as
+  // laterais (12% da largura da tela), e os ícones da coluna da esquerda, a
+  // ~40px da borda, nunca "entravam" na tela — ficavam invisíveis.
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-12% 0px" });
+
   return (
     <motion.span
+      ref={ref}
       className={`draw-icon ${className}`}
       initial={{ ["--draw" as string]: 1 }}
-      whileInView={{ ["--draw" as string]: 0 }}
-      viewport={{ once: true, margin: "-12%" }}
+      animate={inView ? { ["--draw" as string]: 0 } : undefined}
       transition={{ duration: DUR.enter, ease: EASE.enter, delay }}
     >
       {children}

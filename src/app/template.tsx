@@ -23,7 +23,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12, filter: calm ? "none" : "blur(6px)" }}
+      initial={{ opacity: 0, y: 8, filter: calm ? "none" : "blur(3px)" }}
       animate={{ opacity: 1, y: 0, filter: "none" }}
       transition={{ duration: calm ? DUR.state : DUR.enter, ease: EASE.enter }}
     >

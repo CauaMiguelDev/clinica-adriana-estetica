@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Karla } from "next/font/google";
+import { Cormorant_Garamond, Karla } from "next/font/google";
 import "./globals.css";
 import { Motion } from "@/components/ui/Motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollProgress } from "@/components/layout/ScrollProgress";
-import { PageTexture } from "@/components/ui/Contours";
 import { WhatsappFloat } from "@/components/ui/WhatsappFloat";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { BrandBackground } from "@/components/ui/BrandBackground";
+import { Preloader } from "@/components/ui/Preloader";
 import { CLINIC } from "@/lib/data";
 
-// Títulos: serifada com personalidade. Leitura: humanista, calorosa e legível.
-// 5 pesos no total (antes eram 10) — ver DESIGN.md.
-const display = Fraunces({
+// Títulos: serifada elegante, de alto contraste (Cormorant Garamond). Leitura:
+// humanista, calorosa e legível. 5 pesos no total — ver DESIGN.md.
+const display = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "600"],
   variable: "--font-display",
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     template: `%s | ${CLINIC.name}`,
   },
   description:
-    "Clínica de estética em Ceilândia, Brasília. Estética facial e corporal, harmonização e massoterapia com profissionais certificadas. Agende pelo WhatsApp.",
+    "Clínica de estética em Ceilândia, Brasília. Limpeza de pele, drenagem, harmonização e massoterapia com quatro especialistas — tudo começa com uma avaliação. Agende pelo WhatsApp.",
   keywords: [
     "clínica de estética Ceilândia",
     "estética Brasília",
@@ -113,17 +114,29 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`}>
+    // suppressHydrationWarning: o script abaixo marca `data-intro` no <html>
+    // antes do React hidratar.
+    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Quem já viu a abertura nesta sessão não a vê de novo — decidido
+            antes da primeira pintura, para a cortina não piscar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('intro'))document.documentElement.dataset.intro='skip'}catch(e){}",
+          }}
+        />
+      </head>
       <body className="font-sans antialiased">
         <Motion>
+          <Preloader />
           {/* O shell vive aqui, não nas páginas: `layout` sobrevive à troca de
-              rota, então o fundo animado não reinicia e a navbar não pisca.
+              rota, então a navbar não pisca.
               Quem remonta a cada rota é o `template.tsx`, e é lá que mora a
               transição de entrada. */}
-          <PageTexture className="fixed z-0" />
+          <BrandBackground />
           <ScrollProgress />
           <Navbar />
-          {/* z-10 mantém o conteúdo acima do PageTexture, que é fixed z-0. */}
           <main className="relative z-10">{children}</main>
           <Footer />
           <WhatsappFloat />

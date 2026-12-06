@@ -12,6 +12,8 @@ const config: Config = {
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
     extend: {
+      // Toda transição do site (hover, foco, cor) sai rápido e assenta devagar.
+      transitionTimingFunction: { DEFAULT: "cubic-bezier(0.25, 1, 0.5, 1)" },
       colors: {
         // --- Neutros terrosos ---
         bg: rgb("--bg"),
@@ -72,15 +74,9 @@ const config: Config = {
           from: { transform: "translate(-50%,-50%) scale(1)", opacity: "0.25" },
           to: { transform: "translate(-50%,-50%) scale(26)", opacity: "0" },
         },
-        // Respiração do gradiente de fundo — só transform, nunca background.
-        breathe: {
-          "0%,100%": { transform: "scale(1)", opacity: "0.85" },
-          "50%": { transform: "scale(1.08)", opacity: "1" },
-        },
       },
       animation: {
         wave: "wave 700ms cubic-bezier(0.22,1,0.36,1) forwards",
-        breathe: "breathe 19s ease-in-out infinite",
       },
     },
   },

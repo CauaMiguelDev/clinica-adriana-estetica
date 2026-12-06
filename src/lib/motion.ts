@@ -11,19 +11,19 @@
 /** Segundos. Framer trabalha em segundos; o Tailwind, em ms (ver MS). */
 export const DUR = {
   /** Hover, foco, clique. Precisa parecer instantâneo. */
-  micro: 0.2,
+  micro: 0.24,
   /** Troca de estado: acordeão abrindo, filtro trocando a grade. */
   state: 0.32,
   /** Entrada ao rolar. Longo o bastante para ser percebido como calmo. */
-  enter: 0.7,
+  enter: 0.9,
   /** Volta do tilt ao repouso quando o cursor sai. */
-  settle: 0.4,
+  settle: 0.6,
 } as const;
 
 export const MS = {
-  micro: 200,
+  micro: 240,
   state: 320,
-  enter: 700,
+  enter: 900,
 } as const;
 
 /**
@@ -37,10 +37,10 @@ export const EASE = {
 } as const;
 
 /** Atraso entre irmãos em cascata. Acima de 8 itens o último demora demais. */
-export const STAGGER = { step: 0.06, max: 8 } as const;
+export const STAGGER = { step: 0.07, max: 8 } as const;
 
 /** Deslocamento de entrada, em px. */
-export const SHIFT = { normal: 24, small: 14 } as const;
+export const SHIFT = { normal: 16, small: 10 } as const;
 
 /**
  * Parallax: fração da rolagem que cada camada percorre. Valores baixos de
@@ -48,14 +48,11 @@ export const SHIFT = { normal: 24, small: 14 } as const;
  */
 export const PARALLAX = { back: 0.15, mid: 0.08, front: 0.04 } as const;
 
-/** Atração magnética dos botões ao cursor, em px. Acima de ~8 vira piada. */
-export const MAGNET = { maxPx: 6 } as const;
+/** Atração magnética dos botões ao cursor, em px. Sutil de propósito: acima de ~6 vira piada. */
+export const MAGNET = { maxPx: 3 } as const;
 
-/** Tilt 3D dos cards. 6° é perceptível sem distorcer o texto. */
-export const TILT = { maxDeg: 6, perspective: 900 } as const;
-
-/** Ciclos do movimento de ambiente, em segundos. Lentos a ponto de não distrair. */
-export const AMBIENT = { slow: 25, medium: 19, fast: 15 } as const;
+/** Tilt 3D dos cards. 3,5° dá profundidade sem o card "balançar". */
+export const TILT = { maxDeg: 3.5, perspective: 1200 } as const;
 
 /** Atraso em cascata, respeitando o teto. */
 export function stagger(index: number) {

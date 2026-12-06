@@ -2,7 +2,7 @@
 
 import { motion, useInView, type Variants } from "framer-motion";
 import { useRef } from "react";
-import { DUR, EASE, SHIFT, stagger } from "@/lib/motion";
+import { DUR, EASE, SHIFT, STAGGER, stagger } from "@/lib/motion";
 
 /**
  * Entrada ao rolar.
@@ -14,7 +14,7 @@ import { DUR, EASE, SHIFT, stagger } from "@/lib/motion";
  * O `prefers-reduced-motion` vem do `<Motion>` na raiz (`MotionConfig
  * reducedMotion="user"`), não daqui — e não vem do Framer sozinho, que ignora
  * a preferência até alguém ligar. Com ele ativo, sobra só a opacidade: o
- * conteúdo aparece inteiro, sem os 24px de deslocamento.
+ * conteúdo aparece inteiro, sem o deslocamento.
  */
 
 type Variant = "fade" | "up" | "down" | "left" | "right" | "rise";
@@ -25,7 +25,7 @@ const from: Record<Variant, { opacity: number; x?: number; y?: number; scale?: n
   down: { opacity: 0, y: -SHIFT.normal },
   left: { opacity: 0, x: -SHIFT.normal },
   right: { opacity: 0, x: SHIFT.normal },
-  rise: { opacity: 0, y: SHIFT.small, scale: 0.96 },
+  rise: { opacity: 0, y: SHIFT.small, scale: 0.985 },
 };
 
 interface RevealProps {
@@ -54,6 +54,8 @@ export function Reveal({
     <motion.div
       ref={ref}
       className={className}
+      // Para o CSS saber que já entrou (ex.: a borda em destaque começa a correr).
+      data-in={inView || undefined}
       initial={from[variant]}
       animate={inView ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
       transition={{ duration: DUR.enter, delay: wait, ease: EASE.enter }}
@@ -81,7 +83,7 @@ export function RevealGroup({
 
   const container: Variants = {
     hidden: {},
-    show: { transition: { staggerChildren: 0.06 } },
+    show: { transition: { staggerChildren: STAGGER.step } },
   };
   const item: Variants = {
     hidden: from[variant],

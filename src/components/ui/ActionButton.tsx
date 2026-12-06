@@ -23,22 +23,29 @@ const MotionButton = motion.button;
  */
 
 type Variant = "solid" | "outline" | "ghost";
+type Size = "md" | "sm";
 
 const BASE =
-  "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full text-sm font-semibold transition-[background-color,border-color,color,box-shadow] active:scale-[0.98]";
+  "group relative inline-flex items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full text-sm font-semibold transition-[background-color,border-color,color,box-shadow] active:scale-[0.98]";
 
 const STYLES: Record<Variant, string> = {
-  solid:
-    "bg-olive px-7 py-3.5 text-white shadow-soft hover:bg-olive-dark hover:shadow-lift",
+  solid: "bg-olive text-white shadow-soft hover:bg-olive-dark hover:shadow-lift",
   outline:
-    "border border-terracotta/50 px-7 py-3.5 text-terracotta-dark hover:border-terracotta hover:bg-terracotta hover:text-white",
+    "border border-terracotta/50 text-terracotta-dark hover:border-terracotta hover:bg-terracotta hover:text-white",
   ghost:
-    "border border-line bg-surface px-5 py-2.5 text-muted hover:border-olive/40 hover:text-olive-dark",
+    "border border-line bg-surface text-muted hover:border-olive/40 hover:text-olive-dark",
+};
+
+/** `sm` é o tamanho do cabeçalho; o fantasma já nasce compacto. */
+const PAD: Record<Size, Record<Variant, string>> = {
+  md: { solid: "px-7 py-3.5", outline: "px-7 py-3.5", ghost: "px-5 py-2.5" },
+  sm: { solid: "px-5 py-2.5", outline: "px-5 py-2.5", ghost: "px-4 py-2" },
 };
 
 interface Props {
   children: React.ReactNode;
   variant?: Variant;
+  size?: Size;
   href?: string;
   target?: string;
   rel?: string;
@@ -51,6 +58,7 @@ interface Props {
 export function ActionButton({
   children,
   variant = "solid",
+  size = "md",
   href,
   className = "",
   onClick,
@@ -66,7 +74,7 @@ export function ActionButton({
   // prefers-reduced-motion; não precisa de guarda própria.
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const spring = { stiffness: 260, damping: 20, mass: 0.4 };
+  const spring = { stiffness: 160, damping: 22, mass: 0.5 };
   const x = useSpring(useTransform(mx, [-0.5, 0.5], [-MAGNET.maxPx, MAGNET.maxPx]), spring);
   const y = useSpring(useTransform(my, [-0.5, 0.5], [-MAGNET.maxPx, MAGNET.maxPx]), spring);
 
@@ -106,6 +114,15 @@ export function ActionButton({
       <span className="relative z-10 inline-flex items-center gap-2">
         {children}
       </span>
+      {/* Brilho que atravessa o botão cheio no hover: uma faixa clara inclinada,
+          só `transform`. Volta sem animar (duration-0 fora do hover), senão
+          o brilho correria de trás para a frente ao tirar o mouse. */}
+      {variant === "solid" && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent duration-0 ease-out group-hover:translate-x-[320%] group-hover:duration-700 motion-safe:transition-transform"
+        />
+      )}
       {waves.map((w) => (
         <span
           key={w.id}
@@ -117,7 +134,7 @@ export function ActionButton({
     </>
   );
 
-  const cls = `${BASE} ${STYLES[variant]} ${className}`;
+  const cls = `${BASE} ${STYLES[variant]} ${PAD[size][variant]} ${className}`;
 
   // Rota interna vai por `next/link`: um `<a>` cru recarregaria a página
   // inteira e mataria a transição de entrada do template. Externos (WhatsApp,

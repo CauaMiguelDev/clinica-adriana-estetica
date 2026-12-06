@@ -12,10 +12,11 @@ import {
   Clock,
   MapPin,
   Plus,
-  HelpCircle,
 } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
+import { SectionHeading } from "@/components/ui/TextFx";
 import { FAQ as ITEMS, CLINIC, waLink } from "@/lib/data";
+import { spot } from "@/components/ui/Media";
 
 const iconMap: Record<string, typeof Sparkles> = {
   calendar: CalendarRange,
@@ -34,17 +35,11 @@ export function FAQ() {
   return (
     <section id="faq" className="section-pad relative">
       <div className="container-page">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow justify-center">
-            <HelpCircle size={14} /> Dúvidas frequentes
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">
-            Perguntas <span className="text-terracotta-dark">frequentes</span>
-          </h2>
-          <p className="mt-4 text-muted">
-            Atendimento, pagamento e segurança — o que mais nos perguntam.
-          </p>
-        </Reveal>
+        <SectionHeading
+          title="Dúvidas"
+          accent="frequentes."
+          lead="Atendimento, pagamento e segurança, respondidos sem rodeio."
+        />
 
         <div className="mx-auto mt-12 max-w-3xl space-y-3">
           {ITEMS.map((item, i) => {
@@ -55,7 +50,8 @@ export function FAQ() {
             return (
               <Reveal key={item.q} variant="up" index={i}>
                 <div
-                  className={`overflow-hidden rounded-card border bg-surface transition-colors duration-300 ${
+                  onPointerMove={spot}
+                  className={`panel-fx overflow-hidden rounded-card border bg-surface transition-[border-color,box-shadow] duration-500 ${
                     isOpen ? "border-olive/40 shadow-soft" : "border-line"
                   }`}
                 >
@@ -67,7 +63,7 @@ export function FAQ() {
                       className="flex w-full items-center gap-4 p-5 text-left"
                     >
                       <span
-                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors duration-300 ${
+                        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors duration-500 ${
                           isOpen
                             ? "bg-olive text-white"
                             : "bg-olive/10 text-olive"
@@ -82,7 +78,7 @@ export function FAQ() {
 
                       <motion.span
                         animate={{ rotate: isOpen ? 45 : 0 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                         className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-olive/10 text-olive"
                         aria-hidden
                       >
@@ -98,7 +94,7 @@ export function FAQ() {
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                       >
                         <p className="px-5 pb-5 text-sm leading-relaxed text-muted sm:pl-[4.75rem]">
                           {item.a}
@@ -117,11 +113,11 @@ export function FAQ() {
             Ficou com outra dúvida?{" "}
             <a
               href={waLink(
-                `Olá! Tenho uma dúvida sobre os atendimentos da ${CLINIC.name}.`
+                `Olá! Tenho uma dúvida sobre os atendimentos do ${CLINIC.name}.`
               )}
               target="_blank"
               rel="noopener"
-              className="font-semibold text-olive-dark hover:underline"
+              className="link-u font-semibold text-olive-dark"
             >
               Pergunte no WhatsApp
             </a>

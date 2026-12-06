@@ -1,67 +1,101 @@
 "use client";
 
 import Image from "next/image";
-import { Building2, ImagePlus } from "lucide-react";
+import { Gem, ShieldCheck, HeartHandshake, Leaf } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
-import { Parallax } from "@/components/ui/Parallax";
+import { SectionHeading } from "@/components/ui/TextFx";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
+import { spot, spotGroup } from "@/components/ui/Media";
 import { CLINIC_PHOTOS, STATS } from "@/lib/data";
 
-export function About() {
-  return (
-    <section id="sobre" className="section-pad relative bg-sand">
-      <div className="container-page">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <span className="eyebrow justify-center">
-            <Building2 size={14} /> A clínica
-          </span>
-          <h2 className="mt-4 font-display text-3xl font-semibold sm:text-4xl">
-            Um espaço para você{" "}
-            <span className="text-terracotta-dark">se sentir em casa</span>
-          </h2>
-          <p className="mt-4 text-muted">
-            O Espaço Cuide-se Bem nasceu para unir tecnologia de ponta,
-            profissionais especializadas e um ambiente acolhedor. Nossa missão é
-            elevar a autoestima de cada cliente com tratamentos seguros,
-            personalizados e resultados que encantam.
-          </p>
-        </Reveal>
+/**
+ * A história da clínica: texto de um lado, números do outro e, embaixo, os
+ * quatro valores da casa numa fileira (antes eram uma seção à parte).
+ *
+ * A galeria do espaço só aparece quando houver fotos reais em `CLINIC_PHOTOS`
+ * (src/lib/data.ts). Três molduras vazias de "foto em breve" no meio da
+ * página liam como site inacabado.
+ */
+const VALUES = [
+  { icon: Gem, title: "Excelência", text: "Padrão premium em cada atendimento, do primeiro contato ao retorno." },
+  { icon: ShieldCheck, title: "Segurança", text: "Protocolos rigorosos e profissionais certificadas em cada procedimento." },
+  { icon: HeartHandshake, title: "Acolhimento", text: "Atendimento humano e personalizado — você não é mais um horário na agenda." },
+  { icon: Leaf, title: "Bem-estar", text: "Cuidado integral do corpo e da mente, porque um não anda sem o outro." },
+];
 
-        {/* Números */}
-        <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line lg:grid-cols-4">
-          {STATS.map((s, i) => (
-            <Reveal key={s.label} variant="rise" index={i} className="h-full">
-              <div className="flex h-full flex-col items-center justify-center bg-surface px-4 py-7 text-center">
-                <p className="font-display text-3xl font-semibold text-olive-dark sm:text-4xl">
-                  <AnimatedCounter value={s.value} suffix={s.suffix} />
+export function About() {
+  const photos = CLINIC_PHOTOS.filter((p) => p.src);
+
+  return (
+    <section id="historia" className="section-pad relative">
+      <div className="container-page">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
+          <div>
+            <SectionHeading
+              align="left"
+              title="Nossa"
+              accent="história."
+            />
+            <Reveal delay={0.2}>
+              <div className="mt-6 max-w-xl space-y-4 text-pretty leading-relaxed text-muted sm:text-lg">
+                <p>
+                  O Espaço Cuide-se Bem nasceu em Ceilândia para juntar técnica,
+                  tecnologia e um atendimento sem pressa. Quatro especialistas,
+                  cada uma na sua área, e um cuidado que começa por ouvir você.
                 </p>
-                <p className="mt-1.5 text-sm text-muted">{s.label}</p>
+                <p>
+                  Cada atendimento começa com uma conversa: a gente escuta o que
+                  você sente, explica o que vai fazer e só então começa — no seu
+                  tempo, do seu jeito.
+                </p>
+                <p>
+                  Acolhedor, limpo e organizado: é o que mais aparece nas
+                  avaliações de quem já veio.
+                </p>
+              </div>
+            </Reveal>
+          </div>
+
+          <div onPointerMove={spot} className="panel-fx grid grid-cols-2 gap-px overflow-hidden rounded-panel border border-line bg-line shadow-soft">
+            {STATS.map((s, i) => (
+              <Reveal key={s.label} variant="rise" index={i} className="h-full">
+                <div className="flex h-full flex-col justify-center bg-surface px-5 py-8 sm:px-7 sm:py-10">
+                  <p className="font-display text-4xl font-semibold text-olive-dark sm:text-5xl">
+                    <AnimatedCounter value={s.value} suffix={s.suffix} />
+                  </p>
+                  <p className="mt-2 text-sm text-muted">{s.label}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        <div id="valores" onPointerMove={spotGroup} className="card-group mt-14 grid scroll-mt-[calc(var(--bar-h)+2rem)] gap-4 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4">
+          {VALUES.map((v, i) => (
+            <Reveal key={v.title} variant="rise" index={i} className="h-full">
+              <div className="card-fx group flex h-full flex-col rounded-card border border-line bg-surface p-6 shadow-soft"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-olive/10 text-olive transition-[background-color,color,transform] duration-500 group-hover:-rotate-6 group-hover:bg-olive group-hover:text-white">
+                    <v.icon size={20} />
+                  </span>
+                  <span className="font-display text-2xl font-semibold text-line" aria-hidden>
+                    0{i + 1}
+                  </span>
+                </div>
+                <h3 className="mt-4 font-display text-lg font-semibold">{v.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{v.text}</p>
               </div>
             </Reveal>
           ))}
         </div>
 
-        {/* O espaço */}
-        <Reveal className="mt-16">
-          <h3 className="text-center font-display text-2xl font-semibold">
-            Conheça o nosso espaço
-          </h3>
-          <p className="mx-auto mt-2 max-w-lg text-center text-sm text-muted">
-            Acolhedor, limpo e organizado — é o que mais aparece nas avaliações
-            de quem já veio.
-          </p>
-        </Reveal>
-
-        {/* As três colunas derivam em camadas diferentes: é o que transforma
-            uma grade parada em profundidade. `items-start` porque as camadas
-            deslocam e um `stretch` brigaria com o transform. */}
-        <div className="mt-8 grid items-start gap-5 sm:grid-cols-3">
-          {CLINIC_PHOTOS.map((photo, i) => (
-            <Reveal key={photo.label} variant="rise" index={i}>
-              <Parallax layer={(["front", "back", "mid"] as const)[i % 3]}>
-              {photo.src ? (
-                <figure className="group overflow-hidden rounded-panel border border-line shadow-soft">
-                  <div className="relative aspect-[4/5]">
+        {photos.length > 0 && (
+          <div onPointerMove={spotGroup} className="card-group mt-16 grid gap-5 sm:grid-cols-3">
+            {photos.map((photo, i) => (
+              <Reveal key={photo.label} variant="rise" index={i}>
+                <figure className="card-fx group overflow-hidden rounded-panel border border-line shadow-soft">
+                  <div className="glare relative aspect-[4/3]">
                     <Image
                       src={photo.src}
                       alt={`${photo.label} do Espaço Cuide-se Bem`}
@@ -74,24 +108,10 @@ export function About() {
                     {photo.label}
                   </figcaption>
                 </figure>
-              ) : (
-                <div className="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-panel border border-dashed border-olive/35 bg-surface/60 px-6 text-center">
-                  <span className="grid h-12 w-12 place-items-center rounded-full bg-olive/10 text-olive">
-                    <ImagePlus size={22} />
-                  </span>
-                  <p className="font-display text-lg font-semibold">
-                    {photo.label}
-                  </p>
-                  <p className="text-sm text-muted">Foto em breve</p>
-                </div>
-              )}
-              </Parallax>
-            </Reveal>
-          ))}
-        </div>
-
-        {/* Os valores saíram daqui: agora são a seção ValuesStory, logo abaixo
-            nesta mesma página, com o painel fixo. */}
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
