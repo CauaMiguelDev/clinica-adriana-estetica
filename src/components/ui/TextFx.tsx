@@ -202,9 +202,9 @@ export function SectionHeading({
   return (
     <div
       ref={ref}
-      className={`${align === "center" ? "mx-auto text-center" : ""} max-w-2xl ${className}`}
+      className={`${align === "center" ? "mx-auto text-center" : ""} max-w-3xl ${className}`}
     >
-      <h2 className="relative isolate text-balance font-display text-3xl font-semibold leading-[1.12] sm:text-4xl lg:text-[2.75rem]">
+      <h2 className="relative isolate text-balance font-display text-[2.35rem] font-semibold leading-[1.06] tracking-[-0.015em] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.04]">
         <SplitWords text={title} show={show} />
         {accent && (
           <>
@@ -225,7 +225,7 @@ export function SectionHeading({
           initial={{ opacity: 0, y: 12 }}
           animate={show ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: DUR.enter, ease: EASE.enter, delay: 0.12 + words * WORD_STEP }}
-          className="mt-4 text-pretty text-muted sm:text-lg"
+          className="mt-5 max-w-2xl text-pretty text-muted sm:text-lg"
         >
           {lead}
         </motion.div>

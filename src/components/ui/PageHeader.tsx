@@ -1,8 +1,7 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowDown, ChevronRight } from "lucide-react";
 import { Ink, SplitWords } from "@/components/ui/TextFx";
 import { DUR, EASE } from "@/lib/motion";
@@ -41,14 +40,11 @@ export function PageHeader({
 }) {
   const words = title.split(" ").length + (accent?.split(" ").length ?? 0);
   const ready = useIntroReady();
-  const ref = useRef<HTMLDivElement>(null);
-  const calm = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [0, 56]);
-  const fade = useTransform(scrollYProgress, [0, 0.9], [1, calm ? 1 : 0.35]);
 
   return (
-    <motion.div ref={ref} style={{ y, opacity: fade }} className="container-page pb-4 pt-10 sm:pt-14 lg:pt-16">
+    // Ao sair pelo topo, desce e esmaece (`.sd-leave`, CSS ligado à rolagem).
+    <div className="sd-host">
+    <div className="sd-leave container-page pb-4 pt-10 sm:pt-14 lg:pt-16">
       <motion.nav
         {...rise(0, ready)}
         aria-label="Você está em"
@@ -111,6 +107,7 @@ export function PageHeader({
           ))}
         </motion.ul>
       )}
-    </motion.div>
+    </div>
+    </div>
   );
 }

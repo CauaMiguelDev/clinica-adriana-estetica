@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Star, ArrowRight, MessageCircle, Sparkles } from "lucide-react";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { RevealImage } from "@/components/ui/Media";
@@ -145,14 +145,11 @@ export function Hero() {
 /* ------------------------------------------------------------------ */
 
 function HeroArt({ ready }: { ready: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const calm = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   // Três ritmos: o arco anda com a página, o círculo sobe mais rápido e o
-  // cartão um pouco menos — é a diferença que dá profundidade.
-  const circleY = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [36, -48]);
-  const chipY = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [20, -26]);
-  const sealR = useTransform(scrollYProgress, [0, 1], calm ? [0, 0] : [-16, 32]);
+  // cartão um pouco menos — é a diferença que dá profundidade. CSS ligado à
+  // rolagem (`.sd-host` + `.sd-drift`, globals.css), sem JavaScript.
+  const drift = (y0: string, y1: string, r0 = "0deg", r1 = "0deg") =>
+    ({ "--y0": y0, "--y1": y1, "--r0": r0, "--r1": r1 }) as CSSProperties;
 
   const pop = (delay: number) => ({
     initial: { opacity: 0, scale: 0.88 },
@@ -161,7 +158,7 @@ function HeroArt({ ready }: { ready: boolean }) {
   });
 
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-[31rem] pb-6 lg:max-w-none">
+    <div className="sd-host relative mx-auto w-full max-w-[31rem] pb-6 lg:max-w-none">
       {/* Filete de arco deslocado: a moldura que "sobra" atrás da foto. */}
       <motion.span
         aria-hidden
@@ -185,7 +182,7 @@ function HeroArt({ ready }: { ready: boolean }) {
       </RevealImage>
 
       {/* Atendimento, no círculo que sobe mais rápido. */}
-      <motion.div style={{ y: circleY }} className="absolute bottom-0 left-0 w-[44%] sm:w-[42%]">
+      <div style={drift("36px", "-48px")} className="sd-drift absolute bottom-0 left-0 w-[44%] sm:w-[42%]">
         <motion.div {...pop(0.55)}>
           <RevealImage
             image="hero"
@@ -195,20 +192,20 @@ function HeroArt({ ready }: { ready: boolean }) {
             className="aspect-square rounded-full shadow-lift ring-[8px] ring-bg sm:ring-[10px]"
           />
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* Selo da marca: gira devagar sozinho e mais um pouco com a rolagem. */}
-      <motion.div
-        style={{ rotate: sealR }}
-        className="absolute left-[3%] top-[4%] w-[27%] max-w-[8.5rem]"
+      <div
+        style={drift("0px", "0px", "-16deg", "32deg")}
+        className="sd-drift absolute left-[3%] top-[4%] w-[27%] max-w-[8.5rem]"
       >
         <motion.div {...pop(0.8)}>
           <Seal />
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* Cartão de prova. */}
-      <motion.div style={{ y: chipY }} className="absolute bottom-[16%] right-[-0.5rem] sm:right-[-1.25rem]">
+      <div style={drift("20px", "-26px")} className="sd-drift absolute bottom-[16%] right-[-0.5rem] sm:right-[-1.25rem]">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={ready ? { opacity: 1, y: 0 } : undefined}
@@ -223,7 +220,7 @@ function HeroArt({ ready }: { ready: boolean }) {
             <span className="text-xs text-muted">atendimentos em 12 anos</span>
           </span>
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 }

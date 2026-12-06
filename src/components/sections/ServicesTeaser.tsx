@@ -1,14 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 import { RevealImage, spot } from "@/components/ui/Media";
@@ -22,11 +15,15 @@ import { AREAS, areaHref, joinNames, type Area } from "@/lib/areas";
  * Cada cartão é `position: sticky` com um `top` um pouco maior que o do
  * anterior: ao rolar, o próximo sobe e para por cima, deixando a borda do de
  * baixo à mostra, como um baralho. Quem ficou embaixo encolhe e escurece de
- * leve (`useScroll` da pilha inteira → `scale` e opacidade da sombra, direto
- * no estilo, sem re-render). Os tons alternam para a troca ser visível.
+ * leve: animação ligada à rolagem no CSS (`.stack-sink` / `.stack-shade` em
+ * globals.css), que roda junto com o sticky e não repinta o cartão. Aqui só se
+ * passam as faixas em variáveis. Os tons alternam para a troca ser visível.
  *
  * Sticky exige que nenhum ancestral tenha `overflow: hidden` — por isso a
  * guarda de overflow horizontal do site é `overflow-x: clip` (globals.css).
+ *
+ * A foto não tem parallax aqui: o cartão fica parado (sticky) e a foto
+ * andaria dentro dele.
  *
  * Movimento reduzido: a pilha continua (é só rolagem), sem encolher.
  */
@@ -42,10 +39,6 @@ const TONE = [
 ];
 
 export function ServicesTeaser() {
-  const stack = useRef<HTMLDivElement>(null);
-  // 0 quando a pilha encosta no topo, 1 quando ela inteira já passou.
-  const { scrollYProgress } = useScroll({ target: stack, offset: ["start start", "end start"] });
-
   return (
     <section id="servicos" className="section-pad relative">
       <div className="container-page">
@@ -70,9 +63,11 @@ export function ServicesTeaser() {
           </Reveal>
         </div>
 
-        <div ref={stack} className="mt-12">
+        {/* A pilha inteira é a régua da rolagem: o cartão i começa a encolher
+            em i/N e termina quando o último chega, em (N-1)/N. */}
+        <div className="stack mt-12" style={{ "--end": `${((N - 1) / N) * 100}%` } as CSSProperties}>
           {AREAS.map((area, i) => (
-            <StackCard key={area.slug} area={area} i={i} progress={scrollYProgress} />
+            <StackCard key={area.slug} area={area} i={i} />
           ))}
         </div>
       </div>
@@ -80,23 +75,10 @@ export function ServicesTeaser() {
   );
 }
 
-function StackCard({
-  area,
-  i,
-  progress,
-}: {
-  area: Area;
-  i: number;
-  progress: MotionValue<number>;
-}) {
-  const calm = useReducedMotion();
+function StackCard({ area, i }: { area: Area; i: number }) {
+  // O último nunca é coberto: sem efeito.
   const last = i === N - 1;
   const { card, dark } = TONE[i % TONE.length];
-  // O cartão i começa a ser coberto em i/N e termina coberto quando o último
-  // chega, em (N-1)/N. O último nunca é coberto: faixa neutra, sem efeito.
-  const range = last ? [0, 1] : [i / N, (N - 1) / N];
-  const scale = useTransform(progress, range, [1, calm ? 1 : 1 - (N - 1 - i) * 0.025]);
-  const shade = useTransform(progress, range, [0, calm || last ? 0 : 0.1]);
 
   const Icon = area.icon;
   const shown = area.procedures.slice(0, 4);
@@ -106,12 +88,17 @@ function StackCard({
   return (
     <div
       className="sticky pb-6 sm:pb-10"
-      style={{ top: `calc(var(--bar-h) + 1rem + ${i * 1.1}rem)` }}
+      style={
+        {
+          top: `calc(var(--bar-h) + 1rem + ${i * 1.1}rem)`,
+          "--from": `${(i / N) * 100}%`,
+          "--to": 1 - (N - 1 - i) * 0.025,
+        } as CSSProperties
+      }
     >
-      <motion.article
-        style={{ scale }}
+      <article
         onPointerMove={spot}
-        className={`panel-fx group relative origin-top overflow-hidden rounded-panel border shadow-lift ${card} ${
+        className={`${last ? "" : "stack-sink "}panel-fx group relative origin-top overflow-hidden rounded-panel border shadow-lift ${card} ${
           dark ? "border-olive-dark text-white" : "border-line text-fg"
         }`}
       >
@@ -119,6 +106,7 @@ function StackCard({
           <RevealImage
             image={area.image}
             sizes="(max-width: 768px) 100vw, 55vw"
+            parallax={0}
             className="glare h-44 sm:h-64 md:h-auto md:min-h-[27rem]"
           >
             <span className="absolute bottom-3 left-4 rounded-full bg-fg/60 px-2.5 py-1 text-[0.68rem] text-white">
@@ -190,12 +178,10 @@ function StackCard({
         </div>
 
         {/* Sombra que cresce quando o próximo cartão cobre este. */}
-        <motion.span
-          aria-hidden
-          style={{ opacity: shade }}
-          className="pointer-events-none absolute inset-0 bg-fg"
-        />
-      </motion.article>
+        {!last && (
+          <span aria-hidden className="stack-shade pointer-events-none absolute inset-0 bg-fg opacity-0" />
+        )}
+      </article>
     </div>
   );
 }

@@ -141,7 +141,7 @@ export function ResultsTeaser({
                     aria-label={`Depoimento ${i + 1} de ${N}`}
                     aria-current={i === index}
                     // O ponto tem 6px; o botão em volta dá a área de toque.
-                    className="group/dot grid h-8 place-items-center px-[9px]"
+                    className="group/dot grid h-11 place-items-center px-[9px]"
                   >
                     <span
                       className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ${

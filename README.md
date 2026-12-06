@@ -65,7 +65,7 @@ npm start        # servir a build
 
 | Rota | O que tem |
 |---|---|
-| `/` | Hero · Faixa de confiança · Nossos tratamentos (pilha de cartões ao rolar) · Depoimentos (carrossel que abre em leque) · Equipe · Preços e pagamento · Quer saber mais? (as três páginas) · Dúvidas frequentes · Agende o seu horário (formulário em três passos + canais) |
+| `/` | Hero · Faixa de confiança · Manifesto (a frase acende ao rolar) · Nossos tratamentos (pilha de cartões ao rolar) · Faixa das áreas (correndo de lado) · Depoimentos (carrossel que abre em leque) · Equipe · Preços e pagamento · Quer saber mais? (as três páginas) · Dúvidas frequentes · Agende o seu horário (formulário em três passos + canais) |
 | `/servicos` | **Tratamentos e preços**: explorador por área (`#facial`, `#corporal`…) com Agendar e Consultar valor em cada procedimento · Preços e pagamento (`#pagamento`) · Dúvidas (`#faq`) |
 | `/sobre` | **A clínica**: Nossa história + números + valores · Equipe · Resultados (depoimentos, `#resultados`) · Antes & depois · Instagram · Dicas das especialistas (`#dicas`) · Chamada final |
 | `/contato` | Canais de atendimento · Formulário em três passos que abre o WhatsApp · Endereço e mapa |

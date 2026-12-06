@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { EASE } from "@/lib/motion";
 import { useIntroReady } from "@/lib/intro";
 import { IMAGES, img, type ImageKey } from "@/lib/data";
@@ -20,7 +20,9 @@ import { IMAGES, img, type ImageKey } from "@/lib/data";
  *
  * **Parallax:** a foto anda mais devagar que a moldura enquanto atravessa a
  * tela (`parallax` = fração da altura; 0 desliga). Ela é ampliada na mesma
- * medida, então a borda nunca aparece. Com movimento reduzido, fica parada.
+ * medida, então a borda nunca aparece. É CSS ligado à rolagem (`.sd-host` +
+ * `.sd-drift`, globals.css): nada de JavaScript a cada quadro. Com movimento
+ * reduzido, fica parada.
  *
  * Nada disso roda antes da abertura do site terminar (`useIntroReady`): a
  * cortina do Hero aconteceria escondida atrás do preloader.
@@ -52,20 +54,22 @@ export function RevealImage({
   const { src, alt, pos } = IMAGES[image];
 
   const amt = calm ? 0 : parallax * 100;
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const drift = useTransform(scrollYProgress, [0, 1], [`${-amt}%`, `${amt}%`]);
 
   return (
-    <div ref={ref} className={`relative overflow-hidden bg-sand ${className}`}>
+    <div ref={ref} className={`sd-host relative overflow-hidden bg-sand ${className}`}>
       <motion.div
         className="absolute inset-0"
         initial={calm ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
         animate={show ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
         transition={{ duration: 1.05, ease: EASE.enter }}
       >
-        <motion.div
-          className="absolute inset-0"
-          style={{ y: drift, scale: 1 + (2 * amt) / 100 }}
+        <div
+          className={amt ? "sd-drift absolute inset-0" : "absolute inset-0"}
+          style={
+            amt
+              ? ({ scale: String(1 + (2 * amt) / 100), "--y0": `${-amt}%`, "--y1": `${amt}%` } as CSSProperties)
+              : undefined
+          }
         >
         <motion.div
           className="absolute inset-0"
@@ -83,7 +87,7 @@ export function RevealImage({
             style={{ objectPosition: position ?? pos }}
           />
         </motion.div>
-        </motion.div>
+        </div>
       </motion.div>
       {children}
     </div>

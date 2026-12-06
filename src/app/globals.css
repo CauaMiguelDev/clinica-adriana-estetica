@@ -830,6 +830,115 @@ section[id] {
   from { opacity: 0; transform: scale(0.3) rotate(-40deg); }
 }
 
+/* Movimento ligado à rolagem — todo no CSS (scroll-driven animations).
+   Roda junto com a rolagem, fora do JavaScript: nada de `useScroll`
+   reescrevendo estilo a cada quadro (era o que ainda engasgava a rolagem).
+   Os valores vêm em variáveis do componente; aqui só a mecânica.
+     .sd-host   régua: a caixa atravessando a tela (view-timeline --sd).
+     .sd-drift  anda de --y0 a --y1 (e gira de --r0 a --r1) por essa régua.
+     .sd-page   o mesmo, pela página inteira (as lótus do fundo).
+     .sd-leave  cabeçalho de página: desce e esmaece enquanto sai pelo topo.
+   `translate`/`rotate` são propriedades próprias: somam com o `transform`
+   das entradas do framer sem brigar. Sem suporte ou com movimento reduzido,
+   tudo fica parado no lugar. */
+.scroll-progress { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .sd-host { view-timeline: --sd block; }
+    .sd-drift,
+    .sd-page,
+    .sd-leave {
+      animation: linear both;
+      animation-name: sd-drift;
+      animation-timeline: --sd;
+    }
+    .sd-page { animation-timeline: scroll(root); }
+    .sd-leave {
+      animation-name: sd-leave;
+      animation-range: exit-crossing;
+    }
+  }
+  /* Fio de leitura no topo: é indicador, não enfeite — fica mesmo com
+     movimento reduzido. Sem suporte, não aparece (ficaria cheio). */
+  .scroll-progress {
+    display: block;
+    animation: sd-progress linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes sd-drift {
+  from { translate: 0 var(--y0, 0px); rotate: var(--r0, 0deg); }
+  to { translate: 0 var(--y1, 0px); rotate: var(--r1, 0deg); }
+}
+@keyframes sd-leave { to { translate: 0 56px; opacity: 0.35; } }
+@keyframes sd-progress { from { scale: 0 1; } to { scale: 1 1; } }
+
+/* Manifesto — ver components/sections/Manifesto.tsx. Cada palavra acende
+   (opacidade, no compositor) na sua faixa `--a` → `--b` da passagem da seção
+   pela tela; as faixas se sobrepõem e a luz corre em onda. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mf { view-timeline: --mf block; }
+    .mf-w {
+      animation: mf-lit linear both;
+      animation-timeline: --mf;
+      animation-range: cover var(--a) cover var(--b);
+    }
+  }
+}
+@keyframes mf-lit { from { opacity: 0.16; } }
+
+/* Faixa das áreas — ver components/sections/AreaMarquee.tsx. A trilha leva a
+   lista duas vezes e desliza meia largura: o fim encosta no começo sem emenda.
+   Para no mouse, no foco e no botão de pausa; parada com movimento reduzido. */
+.mq { overflow: hidden; }
+.mq-view {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 86%, transparent 97%);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 86%, transparent 97%);
+}
+.mq-track { display: flex; width: max-content; }
+.mq-list { display: flex; align-items: center; flex-shrink: 0; }
+.mq-item {
+  font-size: clamp(2.25rem, 1.2rem + 4.2vw, 5.25rem);
+  line-height: 1.1;
+  white-space: nowrap;
+  color: rgb(var(--fg));
+  transition: color 0.5s var(--ease-out, ease);
+}
+.mq-item:hover,
+.mq-item:focus-visible { color: rgb(var(--terracotta-dark)); }
+@media (prefers-reduced-motion: no-preference) {
+  .mq-track { animation: mq 46s linear infinite; }
+  .mq:hover .mq-track,
+  .mq:focus-within .mq-track,
+  .mq[data-paused="true"] .mq-track { animation-play-state: paused; }
+}
+@keyframes mq { to { translate: -50% 0; } }
+
+/* Pilha de tratamentos — ver components/sections/ServicesTeaser.tsx.
+   O cartão de baixo encolhe e escurece enquanto os próximos sobem por cima.
+   É animação ligada à rolagem no próprio CSS (`view-timeline`): roda junto
+   com o `sticky`, fora do JavaScript, sem redesenhar o cartão. Antes era
+   `useScroll` do framer: escala sem camada própria repintava cartão e foto a
+   cada quadro (p90 de 109 ms por quadro com CPU 4× mais lenta).
+   `exit-crossing` 0% = topo da pilha no topo da tela; 100% = fim dela lá.
+   Navegador sem suporte ou movimento reduzido: a pilha fica, sem encolher. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stack { view-timeline: --stack block; }
+    .stack-sink,
+    .stack-shade {
+      animation: linear both;
+      animation-timeline: --stack;
+      animation-range: exit-crossing var(--from) exit-crossing var(--end);
+    }
+    .stack-sink { animation-name: stack-sink; }
+    .stack-shade { animation-name: stack-shade; }
+  }
+}
+@keyframes stack-sink { to { scale: var(--to); } }
+@keyframes stack-shade { to { opacity: 0.1; } }
+
 /* Equipe — ver components/sections/Team.tsx.
    Cada cartão traz a cor da área em `--tone` / `--tone-ink` e a sua vez na
    cascata em `--d`. As entradas usam `backwards`, não `both`: terminada a

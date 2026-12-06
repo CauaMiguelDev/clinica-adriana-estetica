@@ -1,5 +1,7 @@
 import { Hero } from "@/components/sections/Hero";
 import { TrustBar } from "@/components/sections/TrustBar";
+import { Manifesto } from "@/components/sections/Manifesto";
+import { AreaMarquee } from "@/components/sections/AreaMarquee";
 import { ServicesTeaser } from "@/components/sections/ServicesTeaser";
 import { ResultsTeaser } from "@/components/sections/ResultsTeaser";
 import { Team } from "@/components/sections/Team";
@@ -26,7 +28,9 @@ export default function Home() {
     <>
       <Hero />
       <TrustBar />
+      <Manifesto />
       <ServicesTeaser />
+      <AreaMarquee />
       <ResultsTeaser />
       <Team />
       <Investment />

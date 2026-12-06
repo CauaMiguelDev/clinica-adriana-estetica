@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { LotusBloom } from "@/components/ui/LotusBloom";
 import { useIntroReady } from "@/lib/intro";
 
@@ -37,13 +36,6 @@ import { useIntroReady } from "@/lib/intro";
  */
 export function BrandBackground() {
   const ready = useIntroReady();
-  const calm = useReducedMotion() ?? false;
-  const { scrollYProgress } = useScroll();
-
-  // Pelo progresso da página (0 → 1), não pelos pixels: numa página curta ou
-  // longa a flor anda o mesmo trecho e nunca some de repente.
-  const aY = useTransform(scrollYProgress, [0, 1], ["0vh", "-24vh"]);
-  const bY = useTransform(scrollYProgress, [0, 1], ["8vh", "-30vh"]);
 
   return (
     <div aria-hidden className="ambient">
@@ -53,12 +45,14 @@ export function BrandBackground() {
       <span className="ambient-veil" />
       <span className="ambient-rays" />
 
-      <motion.div className="lotus lotus-a" style={calm ? undefined : { y: aY }}>
+      {/* Pelo progresso da página, não pelos pixels: numa página curta ou
+          longa a flor anda o mesmo trecho. CSS ligado à rolagem (`.sd-page`). */}
+      <div className="sd-page lotus lotus-a" style={{ "--y0": "0vh", "--y1": "-24vh" } as React.CSSProperties}>
         <Pond ready={ready} />
-      </motion.div>
-      <motion.div className="lotus lotus-b" style={calm ? undefined : { y: bY }}>
+      </div>
+      <div className="sd-page lotus lotus-b" style={{ "--y0": "8vh", "--y1": "-30vh" } as React.CSSProperties}>
         <Pond ready={ready} />
-      </motion.div>
+      </div>
 
       {PETALS.map((p, i) => (
         <span

@@ -33,3 +33,6 @@ next-env.d.ts
 # graphify: cache local e backups
 /graphify-out/cache/
 *.graphify-bak
+
+# kit de design: perfis de navegador das checagens
+/.taste-skill/
