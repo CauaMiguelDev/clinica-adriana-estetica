@@ -1,10 +1,12 @@
 # Espaço Cuide-se Bem
 
-Site de página única da clínica de estética Espaço Cuide-se Bem, em Ceilândia,
+Site da clínica de estética Espaço Cuide-se Bem, em Ceilândia,
 Brasília. O objetivo é levar o visitante de *conhecer os serviços* a *agendar
 pelo WhatsApp* no menor caminho possível.
 
-**No ar:** https://cauamigueldev.github.io/clinica-adriana-estetica/
+### [Ver o site no ar →](https://cauamigueldev.github.io/clinica-adriana-estetica/)
+
+`cauamigueldev.github.io/clinica-adriana-estetica`
 
 **Next.js 14 (App Router) · TypeScript · Tailwind CSS · Framer Motion · Lucide**
 
@@ -13,7 +15,7 @@ pelo WhatsApp* no menor caminho possível.
 - **Home completa + páginas de aprofundamento** — a home responde tudo o que importa (tratamentos, depoimentos, equipe, pagamento, agendamento); as rotas aprofundam cada parte. O shell (navbar, rodapé, WhatsApp flutuante) persiste entre navegações.
 - **Agendamento sem backend** — o formulário (o quê · dia e período · nome) monta a mensagem e abre a conversa no WhatsApp; nada é armazenado nem enviado por este site.
 - **Movimento com propósito** — abertura com a lótus da marca, títulos que sobem palavra a palavra com sublinhado dourado, fotos em cortina com parallax, cartões que se empilham ao rolar, carrossel de depoimentos, sobre um fundo vivo: luz da manhã entrando pelo canto, lótus ilustradas que desabrocham na água e pétalas caindo, só em CSS.
-- **Tudo à vista** — o menu mostra as seis páginas, toda página interna abre com um índice do que tem nela, e o mapa completo está em [`docs/mapa-do-site.md`](./docs/mapa-do-site.md).
+- **Tudo à vista** — o menu mostra as três páginas (Tratamentos e preços, A clínica, Contato), toda página interna abre com um índice do que tem nela, e o mapa completo está em [`docs/mapa-do-site.md`](./docs/mapa-do-site.md).
 - **SEO e prévia de link prontos** — metadados, JSON-LD de negócio local e imagem de Open Graph (`opengraph-image.png`) montada com a marca.
 - **Publicação estática** — exportado com `output: export` e servido de graça no GitHub Pages.
 - **Fotos ilustrativas só onde não enganam** — os tratamentos usam fotos de banco do Unsplash (avisadas no rodapé); equipe, espaço, antes & depois e Instagram continuam esperando as fotos reais.
@@ -26,7 +28,7 @@ está documentado em [`DESIGN.md`](./DESIGN.md). Leia antes de mexer no visual.
 O site é estático e mora na branch `gh-pages` do repositório, servida pelo
 GitHub Pages.
 
-- **URL:** https://cauamigueldev.github.io/clinica-adriana-estetica/
+- **URL:** [https://cauamigueldev.github.io/clinica-adriana-estetica/](https://cauamigueldev.github.io/clinica-adriana-estetica/)
 - Como o site vive sob `/<repo>/`, o build de produção liga `basePath`,
   `images.unoptimized` e `trailingSlash` — só no `next build` (via *phase* em
   [`next.config.mjs`](./next.config.mjs)), então `npm run dev` local segue sem
